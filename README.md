@@ -1,7 +1,7 @@
 # Jaqueira Acessível
 
 Protótipo de mapa colaborativo de rotas e barreiras de acessibilidade do **Parque da Jaqueira (Recife/PE)**, baseado na ABNT NBR 9050:2020.
-
+Focado na disciplina de Desenho Universal e Acessibilidade.
 ## Como abrir
 Abra `index.html` no navegador (precisa de internet para carregar o mapa).
 Para usar no celular em campo (GPS e câmera), publique a pasta em um serviço gratuito como GitHub Pages ou Netlify Drop, porque o GPS só funciona em páginas `https://`.
