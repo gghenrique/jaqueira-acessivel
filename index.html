@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#15803d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Jaqueira Acessível</title>
+  <meta name="description" content="Mapa colaborativo de rotas e barreiras de acessibilidade do Parque da Jaqueira (Recife/PE), baseado na ABNT NBR 9050:2020." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#lista-pontos">Pular para a lista de pontos</a>
+
+  <div class="layout">
+    <!-- ================= PAINEL LATERAL ================= -->
+    <aside id="painel" class="painel" aria-label="Painel de controle">
+      <header class="painel-topo">
+        <div class="marca">
+          <span class="marca-icone" aria-hidden="true">♿</span>
+          <div>
+            <h1>Jaqueira Acessível</h1>
+            <p class="sub">Parque da Jaqueira · Recife/PE · NBR 9050</p>
+          </div>
+        </div>
+        <div class="grupo-btn">
+          <button id="btn-a11y" class="btn-icone" type="button" aria-expanded="false" aria-controls="a11y-pop" title="Opções de acessibilidade">Aa</button>
+          <button id="btn-fechar-painel" class="btn-icone so-celular" type="button" aria-label="Fechar painel e ver o mapa">✕</button>
+        </div>
+      </header>
+
+      <div id="a11y-pop" class="a11y-pop" hidden>
+        <button id="btn-contraste" type="button" class="btn" aria-pressed="false">Alto contraste</button>
+        <div class="linha">
+          <span>Tamanho do texto</span>
+          <div class="grupo-btn">
+            <button id="btn-fonte-menos" type="button" class="btn" aria-label="Diminuir texto">A−</button>
+            <button id="btn-fonte-mais" type="button" class="btn" aria-label="Aumentar texto">A+</button>
+          </div>
+        </div>
+        <button id="btn-resumo" type="button" class="btn">🔊 Ouvir resumo do mapa</button>
+      </div>
+
+      <!-- Resumo -->
+      <div class="resumo" aria-live="polite">
+        <div class="resumo-item acessivel"><strong id="n-acessivel">0</strong><span>acessíveis</span></div>
+        <div class="resumo-item atencao"><strong id="n-atencao">0</strong><span>atenção</span></div>
+        <div class="resumo-item barreira"><strong id="n-barreira">0</strong><span>barreiras</span></div>
+      </div>
+
+      <!-- Filtros -->
+      <section class="bloco" aria-labelledby="t-perfil">
+        <h2 id="t-perfil">Eu sou / estou com</h2>
+        <div class="chips" role="group" aria-labelledby="t-perfil">
+          <button type="button" class="chip ativo" data-perfil="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="chip" data-perfil="cadeirante" aria-pressed="false">Cadeira de rodas</button>
+          <button type="button" class="chip" data-perfil="baixa-visao" aria-pressed="false">Baixa visão</button>
+          <button type="button" class="chip" data-perfil="idoso" aria-pressed="false">Pessoa idosa</button>
+        </div>
+      </section>
+
+      <section class="bloco" aria-labelledby="t-status">
+        <h2 id="t-status">Mostrar</h2>
+        <div class="chips" role="group" aria-labelledby="t-status">
+          <button type="button" class="chip status ativo" data-status="acessivel" aria-pressed="true"><span class="dot acessivel" aria-hidden="true">✓</span>Acessível</button>
+          <button type="button" class="chip status ativo" data-status="atencao" aria-pressed="true"><span class="dot atencao" aria-hidden="true">!</span>Atenção</button>
+          <button type="button" class="chip status ativo" data-status="barreira" aria-pressed="true"><span class="dot barreira" aria-hidden="true">✕</span>Barreira</button>
+        </div>
+        <label class="check"><input id="chk-rota" type="checkbox" checked /> Mostrar rota acessível recomendada</label>
+      </section>
+
+      <!-- Lista (alternativa textual ao mapa) -->
+      <section class="bloco bloco-lista" aria-labelledby="t-lista">
+        <h2 id="t-lista">Pontos levantados</h2>
+        <ul id="lista-pontos" class="lista" tabindex="-1"></ul>
+      </section>
+
+      <!-- Levantamento / dados -->
+      <section class="bloco" aria-labelledby="t-dados">
+        <h2 id="t-dados">Levantamento em campo</h2>
+        <label class="check destaque"><input id="chk-edicao" type="checkbox" /> Modo levantamento (arrastar pinos)</label>
+        <p class="dica">No parque, ative o modo levantamento e arraste cada pino para a posição exata, ou use “Reportar aqui” com o GPS do celular.</p>
+        <div class="grupo-btn quebra">
+          <button id="btn-exportar" type="button" class="btn">⬇ Exportar dados</button>
+          <label class="btn" for="inp-importar">⬆ Importar<input id="inp-importar" type="file" accept="application/json,.json" hidden /></label>
+          <button id="btn-restaurar" type="button" class="btn btn-fraco">Restaurar dados originais</button>
+        </div>
+      </section>
+
+      <footer class="painel-rodape">Protótipo acadêmico · Desenho Universal e Acessibilidade · UPE Poli</footer>
+    </aside>
+
+    <div id="fundo-painel" class="fundo-painel" hidden></div>
+
+    <!-- ================= MAPA ================= -->
+    <main class="area-mapa">
+      <div id="map" role="region" aria-label="Mapa do Parque da Jaqueira com pontos de acessibilidade"></div>
+
+      <button id="btn-painel" class="btn-flutuante btn-painel" type="button" aria-controls="painel" aria-expanded="true">☰ Filtros e pontos <span id="contagem-celular" class="contagem"></span></button>
+
+      <div class="acoes-mapa">
+        <button id="btn-localizar" class="btn-flutuante" type="button" title="Mostrar minha localização">◎ Onde estou</button>
+        <button id="btn-reportar" class="btn-flutuante primario" type="button">+ Reportar ponto</button>
+      </div>
+
+      <div id="banner-selecao" class="banner" role="status" hidden>
+        <span>Toque no mapa onde fica o ponto</span>
+        <button id="btn-gps-aqui" type="button" class="btn">📍 Usar meu GPS</button>
+        <button id="btn-cancelar-selecao" type="button" class="btn">Cancelar</button>
+      </div>
+
+      <div id="aviso-mapa" class="aviso-mapa" hidden>
+        Não foi possível carregar o mapa (sem internet?). A lista de pontos no painel continua funcionando.
+      </div>
+
+      <!-- Cartão de detalhes -->
+      <section id="cartao" class="cartao" aria-labelledby="cartao-titulo" hidden>
+        <div class="alca" aria-hidden="true"></div>
+        <div class="cartao-topo">
+          <span id="cartao-selo" class="selo"></span>
+          <button id="btn-fechar-cartao" type="button" class="btn-icone" aria-label="Fechar detalhes">✕</button>
+        </div>
+        <h2 id="cartao-titulo"></h2>
+        <p id="cartao-nbr" class="nbr"></p>
+        <p id="cartao-aprox" class="aprox" hidden>⚠ Posição aproximada — ainda não conferida em campo.</p>
+        <p id="cartao-desc"></p>
+        <p class="impacta"><strong>Impacta:</strong> <span id="cartao-perfis"></span></p>
+        <figure id="cartao-foto" hidden><img alt="" /></figure>
+        <div class="grupo-btn quebra">
+          <button id="btn-falar" type="button" class="btn primario">🔊 Ouvir</button>
+          <label class="btn" for="inp-foto">📷 Foto<input id="inp-foto" type="file" accept="image/*" capture="environment" hidden /></label>
+          <button id="btn-como-chegar" type="button" class="btn">↗ Como chegar</button>
+          <button id="btn-excluir" type="button" class="btn btn-perigo" hidden>Excluir</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: novo ponto -->
+  <div id="modal" class="modal-fundo" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+      <div class="modal-topo">
+        <h2 id="modal-titulo">Novo ponto</h2>
+        <button id="btn-fechar-modal" type="button" class="btn-icone" aria-label="Fechar">✕</button>
+      </div>
+      <form id="form-ponto">
+        <p id="form-coords" class="dica"></p>
+        <label>Nome do local *<input id="f-nome" required placeholder="Ex.: Piso solto perto do bebedouro" /></label>
+        <fieldset>
+          <legend>Situação *</legend>
+          <label class="radio"><input type="radio" name="f-status" value="acessivel" /> ✓ Acessível</label>
+          <label class="radio"><input type="radio" name="f-status" value="atencao" /> ! Atenção</label>
+          <label class="radio"><input type="radio" name="f-status" value="barreira" checked /> ✕ Barreira</label>
+        </fieldset>
+        <fieldset>
+          <legend>Quem é impactado</legend>
+          <label class="radio"><input type="checkbox" name="f-perfis" value="cadeirante" checked /> Cadeira de rodas</label>
+          <label class="radio"><input type="checkbox" name="f-perfis" value="baixa-visao" /> Baixa visão</label>
+          <label class="radio"><input type="checkbox" name="f-perfis" value="idoso" checked /> Pessoa idosa</label>
+        </fieldset>
+        <label>Tipo de problema (NBR 9050)
+          <select id="f-nbr">
+            <option value="Reporte comunitário — NBR 9050:2020">Outro / não sei</option>
+            <option value="NBR 9050:2020 — 6.3 (Pisos e desníveis)">Piso irregular, buraco ou degrau</option>
+            <option value="NBR 9050:2020 — 6.6 (Rampas)">Rampa ausente ou inadequada</option>
+            <option value="NBR 9050:2020 — 5.4 (Sinalização tátil)">Falta de piso tátil</option>
+            <option value="NBR 9050:2020 — 6.11 (Circulação externa / faixa livre)">Calçada/caminho obstruído ou estreito</option>
+            <option value="NBR 9050:2020 — 7 (Sanitários)">Banheiro</option>
+            <option value="NBR 9050:2020 — 5 (Comunicação e sinalização)">Sinalização visual</option>
+          </select>
+        </label>
+        <label>Descrição *<textarea id="f-desc" rows="3" required placeholder="O que você encontrou?"></textarea></label>
+        <label>Foto (opcional)<input id="f-foto" type="file" accept="image/*" capture="environment" /></label>
+        <div class="grupo-btn fim">
+          <button id="btn-cancelar-modal" type="button" class="btn">Cancelar</button>
+          <button type="submit" class="btn primario">Salvar ponto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
